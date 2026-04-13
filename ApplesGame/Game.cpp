@@ -13,48 +13,55 @@ namespace ApplesGame
 		
 			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Numpad8))
 			{
-				game.gameMode &= static_cast<uint32_t>(Game::GameSettingsBits::IsGameInfinite);
-				game.gameMode &= static_cast<uint32_t>(Game::GameSettingsBits::IsGameWithAcceleration);
+				game.gameMode |= static_cast<uint32_t>(Game::GameSettingsBits::IsGameInfinite);
+				game.gameMode |= static_cast<uint32_t>(Game::GameSettingsBits::IsGameWithAcceleration);
+				game.gameMode |= static_cast<uint32_t>(Game::GameSettingsBits::IsModeChoosen);
 				window.clear();
 			}
 			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Numpad6))
 			{
-				game.gameMode &= static_cast<uint32_t>(Game::GameSettingsBits::IsGameInfinite);
+				game.gameMode |= static_cast<uint32_t>(Game::GameSettingsBits::IsGameInfinite);
+				game.gameMode |= static_cast<uint32_t>(Game::GameSettingsBits::IsModeChoosen);
 				window.clear();
 			}
 			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Numpad2))
 			{
-				game.gameMode &= static_cast<uint32_t>(Game::GameSettingsBits::IsGameInfinite);
-				game.gameMode &= static_cast<uint32_t>(Game::GameSettingsBits::IsGameWithAcceleration);
-				game.gameMode &= static_cast<uint32_t>(Game::GameSettingsBits::IsGameHardcoreMode);
+				game.gameMode |= static_cast<uint32_t>(Game::GameSettingsBits::IsGameInfinite);
+				game.gameMode |= static_cast<uint32_t>(Game::GameSettingsBits::IsGameWithAcceleration);
+				game.gameMode |= static_cast<uint32_t>(Game::GameSettingsBits::IsGameHardcoreMode);
+				game.gameMode |= static_cast<uint32_t>(Game::GameSettingsBits::IsModeChoosen);
 				window.clear();
 			}
-			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Numpad4))
-			{
+			
+			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Numpad4) /* && !game.test1*/)
+			{				
 				window.draw(gametext.gameTextArr[5]);
 				if (sf::Keyboard::isKeyPressed(sf::Keyboard::Numpad7))
 				{
-					game.gameMode &= static_cast<uint32_t>(Game::GameSettingsBits::IsGameInfinite);
-					window.clear();
+					game.gameMode |= static_cast<uint32_t>(Game::GameSettingsBits::IsGameInfinite);
 				}
 				window.draw(gametext.gameTextArr[6]);
 				if (sf::Keyboard::isKeyPressed(sf::Keyboard::Numpad1))
 				{
-					game.gameMode &= static_cast<uint32_t>(Game::GameSettingsBits::IsGameWithAcceleration);
-					window.clear();
+					game.gameMode |= static_cast<uint32_t>(Game::GameSettingsBits::IsGameWithAcceleration);
 				}
 				window.draw(gametext.gameTextArr[7]);
-				/*if (playerChoiceSettings != 20 || playerChoiceSettings != 50)
-				{
-					"Wrong answer";
-				}*/
-				if (sf::Keyboard::isKeyPressed(sf::Keyboard::Numpad7))
+				if (sf::Keyboard::isKeyPressed(sf::Keyboard::Numpad3))
 				{
 					game.gameMode |= static_cast<uint32_t>(Game::GameSettingsBits::IsGameHardcoreMode);
-					window.clear();
+					//game.test1 = true;					
 				}
+				window.draw(gametext.gameTextArr[8]);
+				if (sf::Keyboard::isKeyPressed(sf::Keyboard::Numpad5))
+				{
+					game.gameMode |= static_cast<uint32_t>(Game::GameSettingsBits::IsModeChoosen);
+					window.clear();
+				}				
 			}
-			
+			if (game.gameMode & (1 << 3))
+			{
+				initGame(game, gametext);
+			}
 	}
 
 	void StartPlayingState(Game& game, GameText& gametext)
@@ -62,7 +69,6 @@ namespace ApplesGame
 		SetPlayerPosition(game.player, { SCREEN_WIDTH / 2.f, SCREEN_HEIGHT / 2.f });
 		SetPlayerSpeed(game.player, INITIAL_SPEED);
 		SetPlayerDirection(game.player, PlayerDirection::Right);
-
 		// Init apples
 		for (int i = 0; i < game.appleCount; ++i)
 		{
@@ -81,7 +87,7 @@ namespace ApplesGame
 		gametext.scoreText.setString("Apples eaten: " + std::to_string(game.numEatenApples));
 	}
 
-	void UpdatePlayingState(Game& game, float deltaTime, GameText& gametext)
+	void UpdatePlayingState(Game& game, float deltaTime, GameText& gametext, sf::RenderWindow& window)
 	{
 		// Handle input
 		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right))
@@ -109,13 +115,21 @@ namespace ApplesGame
 			if (IsSquaresCollide(game.player.position, PLAYER_SIZE / 2.f,
 				game.apples[i].position, APPLE_SIZE / 2.f))
 			{
-				game.apples[i].position = GetRandomPositionInScreen(SCREEN_WIDTH, SCREEN_HEIGHT);
+				if (game.gameMode & (1 << 0))
+				{
+					game.apples[i].position = GetRandomPositionInScreen(SCREEN_WIDTH, SCREEN_HEIGHT);
+				}
+				else
+				{
+					game.apples[i].position = DeletedApples(SCREEN_WIDTH, SCREEN_HEIGHT);
+					//game.appleCount = game.appleCount - 1;
+				}
 				++game.numEatenApples;
 				if (game.gameMode & (1 << 1))
 				{
 					game.player.speed += ACCELERATION;
 				}
-				else if (game.gameMode & (0 << 1))
+				else 
 				{
 					game.player.speed += 0;
 				}
@@ -160,7 +174,6 @@ namespace ApplesGame
 		{
 			// Reset backgound
 			game.background.setFillColor(sf::Color::Black);
-
 			StartPlayingState(game, gametext);
 		}
 	}
@@ -169,37 +182,26 @@ namespace ApplesGame
 	{
 		initPlayer(game.player, game);
 
+		
 		// Init apples
 		if (game.gameMode & (1 << 2))
 		{
 			game.appleCount = 50;
 		}
-		else if (game.gameMode & (0 << 2))
+		else 
 		{
 			game.appleCount = 20;
 		}
-
 		game.apples = new Apple[game.appleCount];
-
-		for (int i = 0; i < game.appleCount; ++i)
-		{
-			initApple(game.apples[i], game);
-		}
-
-		// Init rocks
-		for (int i = 0; i < NUM_OBSTACLES; ++i)
-		{
-			initObstacle(game.obstacles[i], game);
-		}
 		StartPlayingState(game, gametext);
 	}
 
-	void UpdateGame(Game& game, float deltaTime, GameText& gametext)
+	void UpdateGame(Game& game, float deltaTime, GameText& gametext, sf::RenderWindow& window)
 	{
 		// Update game state
 		if (!game.isGameFinished)
 		{
-			UpdatePlayingState(game, deltaTime, gametext);
+			UpdatePlayingState(game, deltaTime, gametext, window);
 		}
 		else
 		{
@@ -245,7 +247,7 @@ namespace ApplesGame
 		gametext.gameOverScoreText.setFillColor(sf::Color::White);
 		gametext.gameOverScoreText.setString("Your score: " + std::to_string(game.numEatenApples));
 		gametext.gameOverScoreText.setPosition(SCREEN_WIDTH / 2.f - gametext.controlsHintText.getGlobalBounds().width / 4.f, SCREEN_HEIGHT / 2.f + 50.f);
-
+		
 		for (int i = 0; i < 5; ++i)
 		{
 			gametext.gameTextArr[i].setFont(gametext.font);
@@ -253,7 +255,7 @@ namespace ApplesGame
 			gametext.gameTextArr[i].setFillColor(sf::Color::White);
 			gametext.gameTextArr[i].setPosition(40.f, 5.f + i * 25.f);
 		}
-		for (int i = 5; i < 8; ++i)
+		for (int i = 5; i < 9; ++i)
 		{
 			gametext.gameTextArr[i].setFont(gametext.font);
 			gametext.gameTextArr[i].setCharacterSize(25);
@@ -269,17 +271,18 @@ namespace ApplesGame
 		gametext.gameTextArr[5].setString("Choose Infinite Mode from NumPad(7 to yes, 9 to no) :");
 		gametext.gameTextArr[6].setString("Choose Acceleration Mode from NumPad(1 to yes, 9 to no) :");
 		gametext.gameTextArr[7].setString("Choose Apples Count from NumPad(3 to 50 apples, 9 to 20 apples) :");
+		gametext.gameTextArr[8].setString("Press 5 from NumPad to start");
 	}
 
 	void DrawWindow(Game& game, float deltaTime, sf::RenderWindow& window, GameText& gametext)
 	{
-		if (game.gameMode == -1)
+		if (!(game.gameMode & (1 << 3)))
 		{
 			DrawGameMods(game, deltaTime, window, gametext);
 		}
 		else
 		{
-			UpdateGame(game, deltaTime, gametext);
+			UpdateGame(game, deltaTime, gametext, window);
 			DrawGame(game, window, gametext);
 		}
 	}
@@ -299,7 +302,7 @@ namespace ApplesGame
 			}
 
 		if (!game.isGameFinished)
-		{
+		{			
 			window.draw(gametext.scoreText);
 			window.draw(gametext.controlsHintText);
 		}

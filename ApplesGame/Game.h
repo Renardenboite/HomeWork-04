@@ -21,11 +21,12 @@ namespace ApplesGame
 			IsModeChoosen = 1 << 3,
 		};
 		
-		uint32_t gameMode = -1;
+		uint32_t gameMode = 0;
 		Player player;
 		Apple *apples;
 		int appleCount;
 		Obstacle obstacles[NUM_OBSTACLES];
+		bool test1 = false;
 
 		//Global game data
 		int numEatenApples = 0;
@@ -51,12 +52,11 @@ namespace ApplesGame
 		sf::Text controlsHintText;
 		sf::Text gameOverText;
 		sf::Text gameOverScoreText;
-
-		sf::Text gameTextArr[8];
+		sf::Text gameTextArr[9];
 	};
 
 	void initGame(Game& game, GameText& gametext);
-	void UpdateGame(Game& game, float deltaTime, GameText& gametext);
+	void UpdateGame(Game& game, float deltaTime, GameText& gametext, sf::RenderWindow& window);
 	void initTextAndWindow(Game& game, sf::RenderWindow& window, GameText& gametext);
 	void DrawWindow(Game& game, float deltaTime, sf::RenderWindow& window, GameText& gametext); //
 	void DrawGameMods(Game& game, float deltaTime, sf::RenderWindow& window, GameText& gametext);
@@ -64,7 +64,7 @@ namespace ApplesGame
 	void DeinializationGame(Game& game);
 
 	void StartPlayingState(Game& game, GameText& gametext);
-	void UpdatePlayingState(Game& game, float deltaTime, GameText& gametext);
+	void UpdatePlayingState(Game& game, float deltaTime, GameText& gametext, sf::RenderWindow& window);
 
 	void StartGameoverState(Game& game, GameText& gametext);
 	void UpdateGameoverState(Game& game, float deltaTime, GameText& gametext);

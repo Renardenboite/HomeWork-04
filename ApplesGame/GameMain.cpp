@@ -20,7 +20,7 @@ int main()
 	// Game initialization
 	Game game;
 	GameText gametext;
-	initGame(game, gametext);
+	//initGame(game, gametext);
 	initTextAndWindow(game, window, gametext);
 	//
 	// Init game clocks

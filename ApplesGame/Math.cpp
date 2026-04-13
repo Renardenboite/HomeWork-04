@@ -12,6 +12,14 @@ namespace ApplesGame
 		return result;
 	}
 
+	Position2D DeletedApples(float screenWidth, float screenHeigth)
+	{
+		Position2D result;
+		result.x = screenWidth + 100;
+		result.y = screenHeigth + 100;
+		return result;
+	}
+
 	bool IsRectangesCollide(Position2D rect1Position, Vector2D rect1Size, Position2D rect2Position, Vector2D rect2Size)
 	{
 		float dx = (float)fabs(rect1Position.x - rect2Position.x);
