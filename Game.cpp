@@ -165,7 +165,7 @@ namespace ApplesGame
 
 	void UpdateGameoverState(Game& game, float deltaTime, GameText& gametext)
 	{
-				if (game.gameFinishTime <= PAUSE_LENGTH)
+		if (game.gameFinishTime <= PAUSE_LENGTH)
 		{
 			game.gameFinishTime += deltaTime;
 			game.background.setFillColor(sf::Color::Red);
@@ -314,39 +314,43 @@ namespace ApplesGame
 		}
 		else
 		{
-			const char* PLAYER_NAME = "Player";
-			game.recordsTable[PLAYER_NAME] = std::max(game.recordsTable[PLAYER_NAME],
-				game.numEatenApples);
-			std::multimap<int, std::string> sortedRecordsTable;
-			for (const auto& item : game.recordsTable)
-			{
-				sortedRecordsTable.insert(std::make_pair(item.second, item.first));
-			}
-
-			auto it = sortedRecordsTable.rbegin();
-			for (int i = 0; i < 6 && it != sortedRecordsTable.rend(); ++i, ++it)
-			{
-				gametext.recordsTableTexts.emplace_back(); // Create text in place
-				sf::Text& text = gametext.recordsTableTexts.back();
-				// We can use streams for writing into string and reading from it
-				std::stringstream sstream;
-				sstream << i + 1 << ". " << it->second << ": " << it->first;
-				text.setString(sstream.str());
-				text.setFont(gametext.font);
-				text.setCharacterSize(24);
-				text.setPosition(40.f, 5.f + i * 25.f);
-				if (it->second == PLAYER_NAME)
-				{
-					text.setFillColor(sf::Color::Green);
-				}
-				else
-				{
-					text.setFillColor(sf::Color::White);
-				}
-				window.draw(text);
-			}
+			DrawRecords(game,  window, gametext);
 			window.draw(gametext.gameOverText);
 			window.draw(gametext.gameOverScoreText);
+		}
+	}
+
+	void DrawRecords(Game& game, sf::RenderWindow& window, GameText& gametext)
+	{
+		const char* PLAYER_NAME = "Player";
+		game.recordsTable[PLAYER_NAME] = std::max(game.recordsTable[PLAYER_NAME],
+			game.numEatenApples);
+		std::multimap<int, std::string> sortedRecordsTable;
+		for (const auto& item : game.recordsTable)
+		{
+			sortedRecordsTable.insert(std::make_pair(item.second, item.first));
+		}
+
+		auto it = sortedRecordsTable.rbegin();
+		for (int i = 0; i < 6 && it != sortedRecordsTable.rend(); ++i, ++it)
+		{
+			gametext.recordsTableTexts.emplace_back();
+			sf::Text& text = gametext.recordsTableTexts.back();
+			std::stringstream sstream;
+			sstream << i + 1 << ". " << it->second << ": " << it->first;
+			text.setString(sstream.str());
+			text.setFont(gametext.font);
+			text.setCharacterSize(24);
+			text.setPosition(40.f, 5.f + i * 25.f);
+			if (it->second == PLAYER_NAME)
+			{
+				text.setFillColor(sf::Color::Green);
+			}
+			else
+			{
+				text.setFillColor(sf::Color::White);
+			}
+			window.draw(text);
 		}
 	}
 

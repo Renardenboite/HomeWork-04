@@ -66,6 +66,7 @@ namespace ApplesGame
 	void initTextAndWindow(Game& game, sf::RenderWindow& window, GameText& gametext);
 	void DrawWindow(Game& game, float deltaTime, sf::RenderWindow& window, GameText& gametext); //
 	void DrawGameMods(Game& game, float deltaTime, sf::RenderWindow& window, GameText& gametext);
+	void DrawRecords(Game& game, sf::RenderWindow& window, GameText& gametext);
 	void DrawGame(Game& game, sf::RenderWindow& window, GameText& gametext);
 	void DeinializationGame(Game& game);
 
