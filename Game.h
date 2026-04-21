@@ -8,7 +8,8 @@
 #include "Apple.h"
 #include "Player.h"
 #include "Obstacle.h"
-#include<unordered_map>
+//#include <unordered_map>
+#include "Leaderboard.h"
 
 namespace ApplesGame
 {
@@ -23,7 +24,7 @@ namespace ApplesGame
 			IsModeChoosen = 1 << 3,
 		};
 		
-		std::unordered_map<std::string, int> recordsTable;
+		//std::unordered_map<std::string, int> recordsTable;
 				
 		uint32_t gameMode = 0;
 		Player player;
@@ -58,21 +59,23 @@ namespace ApplesGame
 		sf::Text gameOverScoreText;
 		sf::Text gameTextArr[9];
 		
-		std::vector<sf::Text> recordsTableTexts;
+		//std::vector<sf::Text> recordsTableTexts;
 	};
 
-	void initGame(Game& game, GameText& gametext);
-	void UpdateGame(Game& game, float deltaTime, GameText& gametext, sf::RenderWindow& window);
+	struct RecordTable;
+
+	void initGame(Game& game, GameText& gametext, RecordTable& recordsTable);
+	void UpdateGame(Game& game, float deltaTime, GameText& gametext, sf::RenderWindow& window, RecordTable& recordsTable);
 	void initTextAndWindow(Game& game, sf::RenderWindow& window, GameText& gametext);
-	void DrawWindow(Game& game, float deltaTime, sf::RenderWindow& window, GameText& gametext); //
-	void DrawGameMods(Game& game, float deltaTime, sf::RenderWindow& window, GameText& gametext);
-	void DrawRecords(Game& game, sf::RenderWindow& window, GameText& gametext);
-	void DrawGame(Game& game, sf::RenderWindow& window, GameText& gametext);
+	void DrawWindow(Game& game, float deltaTime, sf::RenderWindow& window, GameText& gametext, RecordTable& recordsTable); //
+	void DrawGameMods(Game& game, float deltaTime, sf::RenderWindow& window, GameText& gametext, RecordTable& recordsTable);
+	void DrawRecords(Game& game, sf::RenderWindow& window, GameText& gametext, RecordTable& recordsTable);
+	void DrawGame(Game& game, sf::RenderWindow& window, GameText& gametext, RecordTable& recordsTable);
 	void DeinializationGame(Game& game);
 
 	void StartPlayingState(Game& game, GameText& gametext);
-	void UpdatePlayingState(Game& game, float deltaTime, GameText& gametext, sf::RenderWindow& window);
+	void UpdatePlayingState(Game& game, float deltaTime, GameText& gametext, sf::RenderWindow& window, RecordTable& recordsTable);
 
-	void StartGameoverState(Game& game, GameText& gametext);
+	void StartGameoverState(Game& game, GameText& gametext, RecordTable& recordsTable);
 	void UpdateGameoverState(Game& game, float deltaTime, GameText& gametext);
 }

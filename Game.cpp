@@ -3,7 +3,7 @@
 
 namespace ApplesGame
 {
-	void DrawGameMods(Game& game, float deltaTime, sf::RenderWindow& window, GameText& gametext)
+	void DrawGameMods(Game& game, float deltaTime, sf::RenderWindow& window, GameText& gametext, RecordTable& recordsTable)
 	{		
 		window.draw(game.background);
 		for (int i = 0; i < 5; ++i)
@@ -60,7 +60,7 @@ namespace ApplesGame
 			}
 			if (game.gameMode & (1 << 3))
 			{
-				initGame(game, gametext);
+				initGame(game, gametext, recordsTable);
 			}
 	}
 
@@ -87,7 +87,7 @@ namespace ApplesGame
 		gametext.scoreText.setString("Apples eaten: " + std::to_string(game.numEatenApples));
 	}
 
-	void UpdatePlayingState(Game& game, float deltaTime, GameText& gametext, sf::RenderWindow& window)
+	void UpdatePlayingState(Game& game, float deltaTime, GameText& gametext, sf::RenderWindow& window, RecordTable& recordsTable)
 	{
 		// Handle input
 		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right))
@@ -143,7 +143,7 @@ namespace ApplesGame
 		{
 			if (IsRectangesCollide(game.player.position, { PLAYER_SIZE, PLAYER_SIZE }, game.obstacles[i].position, { OBSTACLE_SIZE, OBSTACLE_SIZE }))
 			{
-				StartGameoverState(game, gametext);
+				StartGameoverState(game, gametext, recordsTable);
 			}
 		}
 
@@ -151,15 +151,19 @@ namespace ApplesGame
 		if (game.player.position.x - PLAYER_SIZE / 2.f < 0.f || game.player.position.x + PLAYER_SIZE / 2.f > SCREEN_WIDTH ||
 			game.player.position.y - PLAYER_SIZE / 2.f < 0.f || game.player.position.y + PLAYER_SIZE / 2.f > SCREEN_HEIGHT)
 		{
-			StartGameoverState(game, gametext);
+			StartGameoverState(game, gametext, recordsTable);
 		}
 	}
 
-	void StartGameoverState(Game& game, GameText& gametext)
+	void StartGameoverState(Game& game, GameText& gametext, RecordTable& recordTable)
 	{
 		game.isGameFinished = true;
 		game.gameFinishTime = 0.f;
 		game.GameOverSound.play();
+
+		AddUserToTable(recordTable, game);
+		SortTable(recordTable, game);
+
 		gametext.gameOverScoreText.setString("Your scores: " + std::to_string(game.numEatenApples));
 	}
 
@@ -178,7 +182,7 @@ namespace ApplesGame
 		}
 	}
 
-	void initGame(Game& game, GameText& gametext)
+	void initGame(Game& game, GameText& gametext, RecordTable& recordsTable)
 	{
 		initPlayer(game.player, game);
 		// Init apples
@@ -192,23 +196,25 @@ namespace ApplesGame
 		}
 		game.apples = new Apple[game.appleCount];
 
-		game.recordsTable =
+		InitTable(recordsTable, game);
+
+		/*game.recordsTable =
 		{
 		{"John", game.appleCount - 3 },
 		{"Jane", game.appleCount / 2 },
 		{"Alice", game.appleCount - 15 },
 		{"Bob", game.appleCount / 4 },
 		{"Clementine", game.appleCount / 5 },
-		};
+		};*/
 		StartPlayingState(game, gametext);
 	}
 
-	void UpdateGame(Game& game, float deltaTime, GameText& gametext, sf::RenderWindow& window)
+	void UpdateGame(Game& game, float deltaTime, GameText& gametext, sf::RenderWindow& window, RecordTable& recordsTable)
 	{
 		// Update game state
 		if (!game.isGameFinished)
 		{
-			UpdatePlayingState(game, deltaTime, gametext, window);
+			UpdatePlayingState(game, deltaTime, gametext, window, recordsTable);
 		}
 		else
 		{
@@ -280,20 +286,20 @@ namespace ApplesGame
 		gametext.gameTextArr[8].setString("Press 5 from NumPad to start");
 	}
 
-	void DrawWindow(Game& game, float deltaTime, sf::RenderWindow& window, GameText& gametext)
+	void DrawWindow(Game& game, float deltaTime, sf::RenderWindow& window, GameText& gametext, RecordTable& recordsTable)
 	{
 		if (!(game.gameMode & (1 << 3)))
 		{
-			DrawGameMods(game, deltaTime, window, gametext);
+			DrawGameMods(game, deltaTime, window, gametext, recordsTable);
 		}
 		else
 		{
-			UpdateGame(game, deltaTime, gametext, window);
-			DrawGame(game, window, gametext);
+			UpdateGame(game, deltaTime, gametext, window, recordsTable);
+			DrawGame(game, window, gametext, recordsTable);
 		}
 	}
 
-	void DrawGame(Game& game, sf::RenderWindow& window, GameText& gametext)
+	void DrawGame(Game& game, sf::RenderWindow& window, GameText& gametext, RecordTable& recordsTable)
 	{
 		window.draw(game.background);
 		DrawPlayer(game.player, window);
@@ -314,35 +320,24 @@ namespace ApplesGame
 		}
 		else
 		{
-			DrawRecords(game,  window, gametext);
+			DrawRecords(game,  window, gametext, recordsTable);
 			window.draw(gametext.gameOverText);
 			window.draw(gametext.gameOverScoreText);
 		}
 	}
 
-	void DrawRecords(Game& game, sf::RenderWindow& window, GameText& gametext)
-	{
-		const char* PLAYER_NAME = "Player";
-		game.recordsTable[PLAYER_NAME] = std::max(game.recordsTable[PLAYER_NAME],
-			game.numEatenApples);
-		std::multimap<int, std::string> sortedRecordsTable;
-		for (const auto& item : game.recordsTable)
+	void DrawRecords(Game& game, sf::RenderWindow& window, GameText& gametext, RecordTable& recordsTable)
+	{		
+		for (int i = 0; i < recordsTable.recordsTable.size(); ++i)
 		{
-			sortedRecordsTable.insert(std::make_pair(item.second, item.first));
-		}
-
-		auto it = sortedRecordsTable.rbegin();
-		for (int i = 0; i < 6 && it != sortedRecordsTable.rend(); ++i, ++it)
-		{
-			gametext.recordsTableTexts.emplace_back();
-			sf::Text& text = gametext.recordsTableTexts.back();
+			sf::Text text;
 			std::stringstream sstream;
-			sstream << i + 1 << ". " << it->second << ": " << it->first;
+			sstream << i + 1 << ". " << recordsTable.recordsTable[i].first << ": " << recordsTable.recordsTable[i].second;
 			text.setString(sstream.str());
 			text.setFont(gametext.font);
 			text.setCharacterSize(24);
 			text.setPosition(40.f, 5.f + i * 25.f);
-			if (it->second == PLAYER_NAME)
+			if (recordsTable.recordsTable[i].first == recordsTable.PLAYER_NAME)
 			{
 				text.setFillColor(sf::Color::Green);
 			}
